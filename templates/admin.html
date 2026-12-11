@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteNest — Host / Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar admin-sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-icon">N</span>
+          <span>NoteNest Host</span>
+        </div>
+        <nav class="nav-list" aria-label="Admin navigation">
+          <button type="button" class="nav-item active" data-view="overview">Platform Overview</button>
+          <button type="button" class="nav-item" data-view="review">PDF Review Queue</button>
+          <button type="button" class="nav-item" data-view="reports">Reported Content</button>
+          <button type="button" class="nav-item" data-view="notes">Monitor All Notes</button>
+          <button type="button" class="nav-item" data-view="students">Student Accounts</button>
+          <button type="button" class="nav-item" data-view="upload">Upload PDF Notes</button>
+          <button type="button" class="nav-item" data-view="uploads">My Uploads</button>  
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <strong id="adminName">Host Admin</strong>
+          <span id="adminEmailDisplay">Authorized Host</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <div id="modeBanner" class="mode-banner"></div>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button>
+          <strong id="pageTitle">Host / Admin Overview</strong>
+        </div>
+        <span class="pill" style="background: var(--admin-soft); color: var(--admin-dark);">Role: Host / Admin</span>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Overview -->
+        <section id="view-overview">
+          <div class="welcome-card admin-welcome">
+            <div>
+              <h1>NoteNest Host &amp; Moderation Console</h1>
+              <p>Review uncertain PDF content matches, handle student reports, and monitor platform health.</p>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-white btn-sm" data-jump="review">Open Review Queue</button>
+              <button type="button" class="btn btn-glass btn-sm" data-jump="reports">View Reports</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="adminStats"></div>
+
+          <div class="section-head">
+            <h2>Pending PDF Verification Queue</h2>
+            <button type="button" class="btn btn-outline btn-sm" data-jump="review">See Full Queue</button>
+          </div>
+          <div class="note-grid" id="overviewQueueGrid"></div>
+        </section>
+
+        <!-- Review Queue -->
+        <section id="view-review" class="hidden">
+          <div class="section-head">
+            <h2>Uncertain PDF-Content Matches &amp; New Reviews</h2>
+          </div>
+          <div class="note-grid" id="fullReviewGrid"></div>
+        </section>
+
+        <!-- Reported Content -->
+        <section id="view-reports" class="hidden">
+          <div class="section-head">
+            <h2>Reported or Inappropriate Content</h2>
+          </div>
+          <div class="panel-card table-wrap" id="reportsTableWrap"></div>
+        </section>
+
+        <!-- All Notes -->
+        <section id="view-notes" class="hidden">
+          <div class="section-head">
+            <h2>All Uploaded Notes</h2>
+          </div>
+          <div class="panel-card table-wrap" id="allNotesTableWrap"></div>
+        </section>
+
+        <!-- Students -->
+        <section id="view-students" class="hidden">
+          <div class="section-head">
+            <h2>Registered Student Accounts</h2>
+          </div>
+          <div class="panel-card table-wrap" id="studentsTableWrap"></div>
+        </section>
+        <!-- View: Upload PDF Notes -->
+        <section id="view-upload" class="hidden">
+          <div class="panel-card" style="max-width: 760px;">
+            <h2 style="margin-top: 0;">Upload &amp; Verify PDF Notes</h2>
+            <p style="color: var(--muted); font-size: 0.92rem;">
+              NoteNest checks that your PDF is readable, its filename matches your note title, and the document has clear study text.
+            </p>
+
+            <div id="uploadAlert" class="alert hidden"></div>
+
+            <form id="uploadForm" class="form-grid">
+              <div class="field">
+                <label for="upTitle">Note Title</label>
+                <input id="upTitle" type="text" required placeholder="e.g., Trees BST AVL Unit 3" />
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="upSubject">Subject</label>
+                  <input id="upSubject" type="text" required placeholder="e.g., Data Structures" />
+                </div>
+
+                <div class="field">
+                  <label for="upSemester">Semester</label>
+                  <select id="upSemester" required>
+                    <option value="">Select Semester</option>
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                    <option value="8">Semester 8</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="field">
+                  <label for="upUnit">Unit Number (1-8)</label>
+                  <input id="upUnit" type="number" min="1" max="8" value="1" required />
+                </div>
+
+                <div class="field">
+                  <label for="upFile">PDF File (max 15 MB)</label>
+                  <input id="upFile" type="file" accept=".pdf,application/pdf" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="upDesc">Short Description (optional)</label>
+                <textarea id="upDesc" rows="2" placeholder="Key topics covered in these notes..."></textarea>
+              </div>
+
+              <div>
+                <button type="submit" id="uploadSubmitBtn" class="btn btn-primary">Upload &amp; Verify</button>
+              </div>
+            </form>
+
+            <div id="verificationResult" class="panel-card hidden" style="margin-top: 18px;"></div>
+          </div>
+        </section>
+
+        <!-- View: My Uploads -->
+        <section id="view-uploads" class="hidden">
+          <div class="section-head">
+            <h2>My Uploaded Notes &amp; Review Status</h2>
+            <button type="button" class="btn btn-primary btn-sm" data-jump="upload">+ Upload New</button>
+          </div>
+          <div class="note-grid" id="myUploadsGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/admin.js"></script>
+</body>
+</html>

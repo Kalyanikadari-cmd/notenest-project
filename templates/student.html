@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteNest — Student Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="brand">
+          <span class="brand-icon">N</span>
+          <span>NoteNest</span>
+        </div>
+        <nav class="nav-list" aria-label="Student navigation">
+          <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button type="button" class="nav-item" data-view="discover">Discover Notes</button>
+          <button type="button" class="nav-item" data-view="saved">Saved Notes</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <strong id="studentName">Student</strong>
+          <span id="studentMeta">Loading profile...</span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-outline btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <div id="modeBanner" class="mode-banner"></div>
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menuToggle" class="menu-toggle" aria-label="Toggle menu">Menu</button>
+          <strong id="pageTitle">Student Dashboard</strong>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-soft btn-sm" data-jump="discover">Search Notes</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- View 1: Dashboard -->
+        <section id="view-dashboard">
+          <div class="welcome-card">
+            <div>
+              <h1 id="welcomeHeading">Welcome back to NoteNest</h1>
+              <p id="welcomeSub">Explore verified study notes or share your own PDFs with classmates.</p>
+            </div>
+            <div class="quick-actions">
+              <button type="button" class="btn btn-white btn-sm" data-jump="discover">Find Notes</button>
+              <button type="button" class="btn btn-glass btn-sm" data-jump="saved">Saved Notes</button>
+            </div>
+          </div>
+
+          <div class="stats-grid" id="studentStats"></div>
+
+          <div class="section-head">
+            <h2>Highly Rated Notes</h2>
+            <span style="font-size: 0.84rem; color: var(--muted);">Based on student ratings (sample data is labeled)</span>
+          </div>
+          <div class="note-grid" id="highlyRatedGrid"></div>
+
+          <div class="section-head">
+            <h2>Recommended for You</h2>
+            <span style="font-size: 0.84rem; color: var(--muted);">Matched to your subjects, semester, and activity</span>
+          </div>
+          <div class="note-grid" id="recommendedGrid"></div>
+
+          <div class="section-head">
+            <h2>Recently Added &amp; Popular Notes</h2>
+          </div>
+          <div class="note-grid" id="popularGrid"></div>
+
+          <div class="section-head">
+            <h2>Recent Activity</h2>
+          </div>
+          <div class="panel-card">
+            <div class="activity-list" id="activityList"></div>
+          </div>
+        </section>
+
+        <!-- View 2: Discover Notes -->
+        <section id="view-discover" class="hidden">
+          <div class="filter-bar">
+            <div class="field">
+              <label for="filterQ">Keyword Search</label>
+              <input id="filterQ" type="search" placeholder="Search title, topic, or author..." />
+            </div>
+            <div class="field">
+              <label for="filterSubject">Subject</label>
+              <select id="filterSubject">
+                <option value="all">All Subjects</option>
+                <option>Data Structures</option>
+                <option>Database Management Systems</option>
+                <option>Operating Systems</option>
+                <option>Computer Networks</option>
+                <option>Software Engineering</option>
+                <option>Discrete Mathematics</option>
+                <option>Machine Learning</option>
+                <option>Web Technologies</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterSemester">Semester</label>
+              <select id="filterSemester">
+                <option value="all">All Semesters</option>
+                <option>Semester 1</option>
+                <option>Semester 2</option>
+                <option>Semester 3</option>
+                <option>Semester 4</option>
+                <option>Semester 5</option>
+                <option>Semester 6</option>
+                <option>Semester 7</option>
+                <option>Semester 8</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterUnit">Unit</label>
+              <select id="filterUnit">
+                <option value="all">All Units</option>
+                <option value="1">Unit 1</option>
+                <option value="2">Unit 2</option>
+                <option value="3">Unit 3</option>
+                <option value="4">Unit 4</option>
+                <option value="5">Unit 5</option>
+              </select>
+            </div>
+            <div style="display: flex; align-items: end;">
+              <button type="button" id="applyFiltersBtn" class="btn btn-primary">Filter</button>
+            </div>
+          </div>
+          <div class="note-grid" id="discoverGrid"></div>
+        </section>
+        <!-- View 5: Saved Notes -->
+        <section id="view-saved" class="hidden">
+          <div class="section-head">
+            <h2>Saved Notes for Later</h2>
+          </div>
+          <div class="note-grid" id="savedGrid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="margin-top: 0;">Report Note</h3>
+      <p id="reportNoteTitle" style="color: var(--muted); font-size: 0.9rem;"></p>
+      <div class="field">
+        <label for="reportReason">Reason for reporting</label>
+        <textarea id="reportReason" rows="3" placeholder="Describe incorrect content, unreadable scan, or inappropriate material..."></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px;">
+        <button type="button" id="cancelReportBtn" class="btn btn-outline btn-sm">Cancel</button>
+        <button type="button" id="submitReportBtn" class="btn btn-danger btn-sm">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/js/student.js"></script>
+</body>
+</html>

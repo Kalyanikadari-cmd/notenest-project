@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoteNest — Cloud-Based Online Notes Sharing Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="auth-page">
+  <div id="modeBanner" class="mode-banner">Checking platform connection...</div>
+
+  <header class="auth-header">
+    <div class="brand">
+      <span class="brand-icon">N</span>
+      <span>NoteNest</span>
+    </div>
+    <span style="font-size: 0.88rem; color: var(--muted);">Cloud Academic Notes Platform</span>
+  </header>
+
+  <main class="auth-hero">
+    <section class="hero-intro">
+      <span class="hero-pill">Organized by Subject · Semester · Unit</span>
+      <h1>Share, Verify, and Discover Academic Study Notes</h1>
+      <p>
+        A centralized cloud platform for students to upload PDF notes, verify content alignment,
+        and discover peer-rated study materials.
+      </p>
+    </section>
+
+    <section class="portal-grid">
+      <!-- Path 1: Student Login / Student Registration -->
+      <div class="portal-card student-portal">
+        <span class="portal-badge student">Student Portal</span>
+        <h2>Student Login &amp; Registration</h2>
+        <p class="portal-sub">
+          Sign in to search, rate, save, and upload PDF notes, or create a new student account.
+        </p>
+
+        <div class="tab-switch" role="tablist">
+          <button type="button" id="tabStudentLogin" class="active">Student Login</button>
+          <button type="button" id="tabStudentRegister">Student Registration</button>
+        </div>
+
+        <div id="studentAlert" class="alert hidden"></div>
+
+        <!-- Student Login Form -->
+        <form id="studentLoginForm" class="form-grid">
+          <div class="field">
+            <label for="stuLoginEmail">Student Email</label>
+            <input id="stuLoginEmail" type="email" required placeholder="you@university.edu" />
+          </div>
+          <div class="field">
+            <label for="stuLoginPassword">Password</label>
+            <input id="stuLoginPassword" type="password" required placeholder="Enter password" />
+          </div>
+          <button type="submit" class="btn btn-primary">Sign In as Student</button>
+        </form>
+
+        <!-- Student Registration Form -->
+        <form id="studentRegisterForm" class="form-grid hidden">
+          <div class="form-row-2">
+            <div class="field">
+              <label for="regName">Full Name</label>
+              <input id="regName" type="text" required placeholder="e.g. Priya Verma" />
+            </div>
+            <div class="field">
+              <label for="regEmail">University Email</label>
+              <input id="regEmail" type="email" required placeholder="priya@university.edu" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="regPassword">Password (min 6 chars)</label>
+              <input id="regPassword" type="password" minlength="6" required placeholder="Create password" />
+            </div>
+            <div class="field">
+              <label for="regSemester">Current Semester</label>
+              <select id="regSemester">
+                <option>Semester 1</option>
+                <option>Semester 2</option>
+                <option>Semester 3</option>
+                <option selected>Semester 4</option>
+                <option>Semester 5</option>
+                <option>Semester 6</option>
+                <option>Semester 7</option>
+                <option>Semester 8</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="regDepartment">Department</label>
+              <input id="regDepartment" type="text" value="Computer Science" />
+            </div>
+            <div class="field">
+              <label for="regSubject">Primary Subject Interest</label>
+              <select id="regSubject">
+                <option>Data Structures</option>
+                <option>Database Management Systems</option>
+                <option>Operating Systems</option>
+                <option>Computer Networks</option>
+                <option>Software Engineering</option>
+                <option>Machine Learning</option>
+                <option>Web Technologies</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Create Student Account</button>
+        </form>
+
+        <div class="demo-hint" id="studentDemoHint">
+          <span>Demo Student: <strong>student@notenest.edu</strong> / <code>Student@123</code></span>
+          <button type="button" id="fillStudentDemo" class="btn btn-soft btn-sm">Fill Student Demo</button>
+        </div>
+      </div>
+
+      <!-- Path 2: Host / Admin Login -->
+      <div class="portal-card admin-portal">
+        <span class="portal-badge admin">Host / Admin Portal</span>
+        <h2>Host &amp; Moderator Sign In</h2>
+        <p class="portal-sub">
+          Restricted workspace for authorized platform hosts to review flagged PDFs, manage student accounts, and moderate reported content.
+        </p>
+
+        <div id="adminAlert" class="alert hidden"></div>
+
+        <form id="adminLoginForm" class="form-grid">
+          <div class="field">
+            <label for="adminEmail">Authorized Admin Email</label>
+            <input id="adminEmail" type="email" required placeholder="admin@notenest.edu" />
+          </div>
+          <div class="field">
+            <label for="adminPassword">Password</label>
+            <input id="adminPassword" type="password" required placeholder="Admin password" />
+          </div>
+          <button type="submit" class="btn btn-admin">Sign In to Host / Admin Dashboard</button>
+        </form>
+
+        <div class="alert warn" style="margin-top: 16px; margin-bottom: 0; font-size: 0.84rem;">
+          <strong>Role Protection:</strong> Admin registration is disabled. Only accounts authorized in platform configuration can access host tools.
+        </div>
+
+        <div class="demo-hint" id="adminDemoHint">
+          <span>Demo Host: <strong>admin@notenest.edu</strong> / <code>Admin@123</code></span>
+          <button type="button" id="fillAdminDemo" class="btn btn-outline btn-sm">Fill Admin Demo</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/js/auth.js"></script>
+</body>
+</html>

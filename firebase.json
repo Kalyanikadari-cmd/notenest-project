@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "public": "static",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      {
+        "source": "**",
+        "run": {
+          "serviceId": "notenest-flask",
+          "region": "us-central1"
+        }
+      }
+    ]
+  }
+}
