@@ -99,19 +99,29 @@ function renderNoteCard(note, { showStatus = false, allowDelete = false } = {}) 
           ${starsHtml}
           <span>${escapeHtml(label)} · ${note.downloads} dl</span>
         </div>
-        <div class="note-actions" style="margin-top: 10px;">
-          <a class="btn btn-soft btn-sm" href="/api/notes/${note.id}/file" target="_blank" rel="noopener">View PDF</a>
-          <a class="btn btn-primary btn-sm" href="/api/notes/${note.id}/file?download=1">Download</a>
-          <button type="button" class="btn btn-outline btn-sm" data-save="${note.id}">
-            ${note.saved ? "Saved" : "Save"}
-          </button>
-          ${
-            allowDelete
-              ? `<button type="button" class="btn btn-danger btn-sm" data-delete="${note.id}">Delete</button>`
-              : `<button type="button" class="btn btn-outline btn-sm" data-report="${note.id}" data-title="${escapeHtml(note.title)}">Report</button>`
-          }
-        </div>
-      </div>
+        
+<div class="note-actions" style="margin-top: 10px;">
+  <a class="btn btn-soft btn-sm" href="/api/notes/${note.id}/file" target="_blank" rel="noopener">View PDF</a>
+  <a class="btn btn-primary btn-sm" href="/api/notes/${note.id}/file?download=1">Download</a>
+
+  <button type="button" class="btn btn-outline btn-sm" data-summarize="${note.id}">
+    ✨ AI Summarize
+  </button>
+
+  <button type="button" class="btn btn-outline btn-sm" data-save="${note.id}">
+    ${note.saved ? "Saved" : "Save"}
+  </button>
+  ${
+    allowDelete
+      ? `<button type="button" class="btn btn-danger btn-sm" data-delete="${note.id}">Delete</button>`
+      : `<button type="button" class="btn btn-outline btn-sm" data-report="${note.id}" data-title="${escapeHtml(note.title)}">Report</button>`
+  }
+</div>
+<div class="ai-summary hidden" data-summary="${note.id}">
+  <button type="button" data-close-summary="${note.id}" class="ai-summary-close">✕</button>
+  <div class="ai-summary-content"></div>
+</div>
+</div>
     </article>
   `;
 }
@@ -129,7 +139,47 @@ function bindCardActions(container, reloadFn) {
       if (res.ok) reloadFn();
     });
   });
+  container.querySelectorAll("[data-close-summary]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const noteId = btn.dataset.closeSummary;
+    const summaryBox = container.querySelector(`[data-summary="${noteId}"]`);
+    summaryBox.classList.add("hidden");
+  });
+});
+container.querySelectorAll("[data-summarize]").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const noteId = btn.dataset.summarize;
+    const summaryBox = container.querySelector(`[data-summary="${noteId}"]`);
 
+    btn.disabled = true;
+    btn.textContent = "Summarizing...";
+
+    summaryBox.classList.remove("hidden");
+    summaryBox.querySelector(".ai-summary-content").textContent =
+  "Generating your summary. Please wait...";
+
+    try {
+      const res = await apiFetch(`/api/notes/${noteId}/summarize`, {
+        method: "POST",
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        summaryBox.querySelector(".ai-summary-content").textContent =
+  data.error || "Could not summarize this PDF.";
+        return;
+      }
+
+      summaryBox.querySelector(".ai-summary-content").textContent = data.summary;
+    } catch (error) {
+      summaryBox.querySelector(".ai-summary-content").textContent =
+  "Something went wrong. Please try again.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "✨ AI Summarize";
+    }
+  });
+});
   container.querySelectorAll("[data-save]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const noteId = btn.dataset.save;

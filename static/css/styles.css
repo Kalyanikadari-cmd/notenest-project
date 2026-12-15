@@ -861,3 +861,24 @@ th {
     padding: 16px;
   }
 }
+.ai-summary {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.ai-summary:not(.hidden) {
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  width: 40%;
+  max-width: 500px;
+  z-index: 1000;
+  box-shadow: var(--shadow-sm);
+}
