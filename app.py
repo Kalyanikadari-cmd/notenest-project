@@ -1,3 +1,8 @@
+import os 
+import time
+from dotenv import load_dotenv
+from google import genai
+from pypdf import PdfReader
 import io
 from functools import wraps
 from flask import Flask, jsonify, render_template, request, send_file, session
@@ -6,8 +11,10 @@ from werkzeug.utils import secure_filename
 from backend.config import Config
 from backend.pdf_verifier import verify_pdf_content
 from backend.store import DataStore
-
+load_dotenv()
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 app = Flask(__name__, static_folder="static", template_folder="templates")
+client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 app.config["SECRET_KEY"] = Config.SECRET_KEY
 app.config["MAX_CONTENT_LENGTH"] = Config.MAX_UPLOAD_MB * 1024 * 1024
 
@@ -265,6 +272,63 @@ def api_upload_note(user):
         verification=verification,
     )
     return jsonify({"note": note, "verification": verification}), 201
+
+
+@app.post("/api/notes/<note_id>/summarize")
+@require_auth
+def api_summarize_note(user, note_id):
+    if not client:
+        return jsonify({"error": "Gemini API key is not configured."}), 500
+
+    note = store.get_note_raw(note_id)
+    if not note:
+        return jsonify({"error": "Note not found."}), 404
+
+    is_owner = note.get("uploader_uid") == user["uid"]
+    is_admin = user.get("role") == "admin"
+
+    if note.get("status") != "published" and not (is_owner or is_admin):
+        return jsonify({"error": "You do not have permission to view this note."}), 403
+
+    try:
+        pdf_bytes = store.get_note_pdf_bytes(note)
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+
+        pdf_text = "\n".join(
+            page.extract_text() or "" for page in reader.pages
+        )
+
+        if not pdf_text.strip():
+            return jsonify({"error": "No readable text found in this PDF."}), 400
+
+        prompt = (
+            "Summarize these study notes in simple language. "
+            "Use clear headings and important bullet points. "
+            "Preserve important facts.\n\n"
+            + pdf_text[:40000]
+        )
+
+        start_time = time.time()
+
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt
+        )
+
+        elapsed_time = time.time() - start_time
+        app.logger.info(
+            f"Gemini response time: {elapsed_time:.2f} seconds"
+        )
+
+        if not response.text:
+            return jsonify({"error": "The AI returned an empty summary."}), 500
+
+        return jsonify({"summary": response.text})
+
+    except Exception:
+        app.logger.exception("PDF summarization failed")
+        return jsonify({"error": "Could not summarize this PDF. Please try again."}), 500
+
 
 
 @app.get("/api/notes/<note_id>/file")
