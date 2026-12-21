@@ -861,24 +861,208 @@ th {
     padding: 16px;
   }
 }
+
+
+/* ==================================
+   NOTENEST AI SUMMARY PANEL
+================================== */
+
+
+/* ==========================================
+   NOTENEST AI — EDITORIAL READING STUDIO
+========================================== */
+
 .ai-summary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  margin-top: 12px;
-  white-space: pre-wrap;
-  max-height: 350px;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 50vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
+  padding: 0;
+  background: #f7f4eb;
+  border-left: 1px solid #d5d9c9;
+  box-shadow: -15px 0 45px rgba(20, 40, 28, 0.18);
+  z-index: 1000;
+  animation: summarySlideIn 0.4s cubic-bezier(.2,.8,.2,1);
+  white-space: normal;
 }
 
 .ai-summary:not(.hidden) {
-  position: fixed;
-  top: 50%;
-  right: 20px;
-  transform: translateY(-50%);
-  width: 40%;
-  max-width: 500px;
-  z-index: 1000;
-  box-shadow: var(--shadow-sm);
+  display: flex;
+}
+
+@keyframes summarySlideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* Header */
+.ai-summary-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 38px 38px 34px;
+  background: #183b2b;
+  color: #fffdf4;
+  border-bottom: 1px solid #526b53;
+}
+
+.ai-summary-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-summary-tag {
+  color: #c7d6a9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+}
+
+.ai-summary-header h2 {
+  margin: 0;
+  color: #fffdf4;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+}
+
+.ai-summary-header p {
+  margin: 0;
+  color: #d2ddce;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Close button */
+.ai-summary-close {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #78917c;
+  border-radius: 50%;
+  background: transparent;
+  color: #fffdf4;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.ai-summary-close:hover {
+  background: #fffdf4;
+  color: #183b2b;
+  transform: rotate(90deg);
+}
+
+/* Reading content */
+.ai-summary-content {
+  flex: 1 0 auto;
+  margin: 0;
+  padding: 38px 42px;
+  background: #f7f4eb;
+  color: #45483e;
+  font-family: Georgia, serif;
+  font-size: 16px;
+  line-height: 1.95;
+  overflow-wrap: anywhere;
+}
+
+.ai-summary-content h3 {
+  margin: 30px 0 15px;
+  padding: 0 0 12px;
+  color: #214b34;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.4;
+  border-bottom: 1px solid #d6d9ca;
+}
+
+.ai-summary-content p {
+  margin: 14px 0;
+}
+
+.ai-summary-content ul {
+  padding-left: 25px;
+  margin: 18px 0 26px;
+}
+
+.ai-summary-content li {
+  padding-left: 7px;
+  margin-bottom: 13px;
+}
+
+.ai-summary-content li::marker {
+  color: #82956b;
+}
+
+.ai-summary-content strong {
+  color: #214b34;
+  font-weight: 700;
+}
+
+/* Scrollbar */
+.ai-summary::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ai-summary::-webkit-scrollbar-thumb {
+  background: #b9c4ad;
+  border-radius: 10px;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .ai-summary {
+    width: 100vw;
+  }
+
+  .ai-summary-header {
+    padding: 27px 22px;
+  }
+
+  .ai-summary-header h2 {
+    font-size: 26px;
+  }
+
+  .ai-summary-content {
+    padding: 26px 22px;
+  }
+
+  .ai-summary-content h3 {
+    font-size: 20px;
+  }
+}
+  
+/* ==================================
+   EDITORIAL STUDIO — DETAIL FINISH
+================================== */
+
+/* Decorative topic markers */
+.ai-summary-content h3 {
+  position: relative;
+  padding-left: 17px;
+  border-left: 3px solid #8b9e70;
+}
+
+/* Highlight important concepts */
+.ai-summary-content strong {
+  color: #214b34;
+  background: #e8eddf;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Elegant reading guide */
+.ai-summary-content {
+  border-left: 3px solid #e2e5d8;
 }

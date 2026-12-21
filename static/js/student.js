@@ -118,14 +118,67 @@ function renderNoteCard(note, { showStatus = false, allowDelete = false } = {}) 
   }
 </div>
 <div class="ai-summary hidden" data-summary="${note.id}">
-  <button type="button" data-close-summary="${note.id}" class="ai-summary-close">✕</button>
+  <div class="ai-summary-header">
+    <div>
+      <span class="ai-summary-tag">NOTENEST AI</span>
+      <h2>✨ Smart Summary</h2>
+      <p>Your notes, simplified for learning.</p>
+    </div>
+
+    <button type="button"
+      data-close-summary="${note.id}"
+      class="ai-summary-close"
+      aria-label="Close summary">✕</button>
+  </div>
+
   <div class="ai-summary-content"></div>
 </div>
 </div>
     </article>
   `;
 }
+function formatSummary(text) {
+  const lines = escapeHtml(text).split(/\r?\n/);
+  let html = "";
+  let inList = false;
 
+  function formatBold(line) {
+    return line.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  lines.forEach((line) => {
+    line = line.trim();
+
+    if (/^#{1,3}\s*\d*\.?\s*/.test(line) && line.startsWith("#")) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+     html += `<h3>${formatBold(line.replace(/^#{1,3}\s*/, ""))}</h3>`;
+    } else if (/^[*-]\s+/.test(line)) {
+      if (!inList) {
+        html += "<ul>";
+        inList = true;
+      }
+      html += `<li>${formatBold(line.replace(/^[*-]\s+/, ""))}</li>`;
+    } else if (!line) {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+    } else {
+      if (inList) {
+        html += "</ul>";
+        inList = false;
+      }
+      html += `<p>${formatBold(line)}</p>`;
+    }
+  });
+
+  if (inList) html += "</ul>";
+
+  return html;
+}
 function bindCardActions(container, reloadFn) {
   container.querySelectorAll("[data-rate]").forEach((btn) => {
     btn.addEventListener("click", async () => {
@@ -170,7 +223,8 @@ container.querySelectorAll("[data-summarize]").forEach((btn) => {
         return;
       }
 
-      summaryBox.querySelector(".ai-summary-content").textContent = data.summary;
+      summaryBox.querySelector(".ai-summary-content").innerHTML =
+  formatSummary(data.summary);
     } catch (error) {
       summaryBox.querySelector(".ai-summary-content").textContent =
   "Something went wrong. Please try again.";
